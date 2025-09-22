@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test del Método Científico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-label.selected {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            border-color: #2563eb; /* border-blue-600 */
+        }
+        .option-label.correct {
+            background-color: #22c55e; /* bg-green-500 */
+            color: white;
+            border-color: #16a34a; /* border-green-600 */
+        }
+        .option-label.incorrect {
+            background-color: #ef4444; /* bg-red-500 */
+            color: white;
+            border-color: #dc2626; /* border-red-600 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-lg p-6 md:p-8">
+        
+        <div id="quiz-container">
+            <h1 class="text-3xl font-bold text-slate-800 text-center mb-2">Test sobre el Método Científico</h1>
+            <p class="text-slate-600 text-center mb-8">Selecciona la respuesta correcta para cada pregunta.</p>
+
+            <div id="questions-wrapper" class="space-y-8">
+                <!-- Las preguntas se insertarán aquí con JavaScript -->
+            </div>
+
+            <div class="mt-10 flex justify-center">
+                <button id="submit-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300 shadow-md">
+                    Calcular Nota
+                </button>
+            </div>
+        </div>
+        
+        <div id="result-container" class="hidden text-center">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">¡Resultados del Test!</h2>
+            <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg mb-6">
+                <p class="text-4xl font-bold" id="score-text"></p>
+                <p class="mt-2 text-lg" id="feedback-text"></p>
+            </div>
+            <p class="text-slate-600 mb-6">A continuación puedes ver la corrección del test.</p>
+            <button id="restart-btn" class="bg-slate-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-slate-700 transition-colors duration-300 shadow-md">
+                Intentar de Nuevo
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const questionsWrapper = document.getElementById('questions-wrapper');
+        const submitBtn = document.getElementById('submit-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        const scoreText = document.getElementById('score-text');
+        const feedbackText = document.getElementById('feedback-text');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- PREGUNTAS DEL TEST ---
+        const quizQuestions = [
+            {
+                question: "¿Cuál es el primer paso del método científico?",
+                options: ["Hipótesis", "Observación", "Experimentación", "Conclusión"],
+                answer: "Observación"
+            },
+            {
+                question: "Una predicción comprobable sobre la relación entre dos o más variables se llama:",
+                options: ["Teoría", "Ley", "Hipótesis", "Hecho"],
+                answer: "Hipótesis"
+            },
+            {
+                question: "Un científico nota que sus plantas de tomate crecen más altas cuando reciben más luz solar. ¿Cuál es una hipótesis válida basada en esta observación?",
+                options: ["Las plantas de tomate necesitan agua.", "Si las plantas de tomate se exponen a más luz solar, entonces crecerán más altas.", "Las plantas más altas producen más tomates.", "La luz solar se compone de diferentes longitudes de onda."],
+                answer: "Si las plantas de tomate se exponen a más luz solar, entonces crecerán más altas."
+            },
+            {
+                question: "En un experimento, la variable que es deliberadamente cambiada o manipulada por el científico es la:",
+                options: ["Variable dependiente", "Variable independiente", "Variable de control", "Constante"],
+                answer: "Variable independiente"
+            },
+            {
+                question: "Para probar el efecto de un nuevo fertilizante, un investigador divide las plantas en dos grupos. El Grupo A recibe el nuevo fertilizante y el Grupo B uno normal. ¿Cuál es la variable dependiente?",
+                options: ["El tipo de fertilizante.", "La cantidad de agua.", "El crecimiento de las plantas.", "El tipo de planta."],
+                answer: "El crecimiento de las plantas."
+            },
+            {
+                question: "El propósito de un grupo de control en un experimento es:",
+                options: ["Recibir el tratamiento experimental.", "Proporcionar una base para la comparación con el grupo experimental.", "Asegurar que los resultados sean estadísticamente significativos.", "Manipular la variable independiente."],
+                answer: "Proporcionar una base para la comparación con el grupo experimental."
+            },
+            {
+                question: "Una explicación bien fundamentada de algún aspecto del mundo natural, basada en hechos confirmados repetidamente, es una:",
+                options: ["Hipótesis", "Ley", "Teoría", "Suposición"],
+                answer: "Teoría"
+            },
+            {
+                question: "Un estudiante quiere probar si el color de una camiseta afecta cuánto se calienta. Coloca una camiseta negra y una blanca al sol. ¿Qué variable es crucial mantener constante?",
+                options: ["La temperatura final de cada camiseta.", "El color de las camisetas.", "La ubicación y duración de la exposición al sol.", "La marca del termómetro."],
+                answer: "La ubicación y duración de la exposición al sol."
+            },
+            {
+                question: "¿Cuál es el paso final del método científico?",
+                options: ["Formular una hipótesis.", "Realizar un experimento.", "Analizar datos.", "Comunicar los resultados."],
+                answer: "Comunicar los resultados."
+            },
+            {
+                question: "¿Por qué es importante que un experimento científico sea repetible?",
+                options: ["Para asegurar que los resultados no sean una casualidad.", "Para que el experimento sea más caro.", "Para demostrar que una hipótesis es 100% correcta.", "Para que el informe sea más largo."],
+                answer: "Para asegurar que los resultados no sean una casualidad."
+            },
+            {
+                question: "Un astrónomo observa un nuevo cometa y predice su trayectoria basándose en las leyes de la gravedad. Esto es un ejemplo de usar una...",
+                options: ["Hipótesis para formar una teoría.", "Teoría para hacer una predicción.", "Adivinanza al azar.", "Grupo de control."],
+                answer: "Teoría para hacer una predicción."
+            },
+            {
+                question: "La parte del experimento que se mide para ver cómo le afecta el cambio es la:",
+                options: ["Variable independiente", "Variable dependiente", "Variable de control", "Hipótesis"],
+                answer: "Variable dependiente"
+            },
+            {
+                question: "En un ensayo clínico de un nuevo fármaco, un grupo recibe el fármaco y otro un placebo (píldora de azúcar). ¿Cuál es el propósito del grupo placebo?",
+                options: ["Ver si el fármaco tiene efectos secundarios.", "Actuar como grupo experimental.", "Actuar como grupo de control.", "Asegurar que todos los pacientes reciban algún tratamiento."],
+                answer: "Actuar como grupo de control."
+            },
+            {
+                question: "Los 'datos cuantitativos' se refieren a:",
+                options: ["Descripciones de cualidades como color o textura.", "Mediciones numéricas.", "Las opiniones del científico.", "La investigación de fondo."],
+                answer: "Mediciones numéricas."
+            },
+            {
+                question: "¿Cuál es la diferencia entre una ley científica y una teoría científica?",
+                options: ["Una ley es una suposición, una teoría es un hecho.", "Una teoría describe qué sucede, una ley explica por qué.", "Una ley describe qué sucede, mientras que una teoría explica por qué sucede.", "No hay diferencia."],
+                answer: "Una ley describe qué sucede, mientras que una teoría explica por qué sucede."
+            },
+            {
+                question: "Un investigador encuentra una fuerte correlación entre las personas que desayunan y las que tienen tasas más bajas de enfermedades cardíacas. ¿Se puede concluir que desayunar *causa* una reducción de estas enfermedades?",
+                options: ["Sí, porque hay una fuerte correlación.", "No, porque correlación no implica causalidad.", "Solo si el estudio incluyó a más de 1000 personas.", "Sí, pero solo para personas mayores de 50 años."],
+                answer: "No, porque correlación no implica causalidad."
+            },
+            {
+                question: "El proceso de que otros científicos del mismo campo evalúen un estudio antes de su publicación se llama:",
+                options: ["Revisión por pares", "Opinión pública", "Grupo de control", "Análisis de datos"],
+                answer: "Revisión por pares"
+            },
+            {
+                question: "Investigas qué tipo de suelo es mejor para los frijoles. Plantas en arena, arcilla y tierra para macetas, con la misma cantidad de agua y sol. ¿Cuál es la variable independiente?",
+                options: ["El tipo de suelo.", "La cantidad de agua.", "La altura de las plantas.", "La cantidad de luz solar."],
+                answer: "El tipo de suelo."
+            },
+            {
+                question: "Si los resultados de un experimento no apoyan la hipótesis, ¿cuál es el siguiente paso más apropiado para el científico?",
+                options: ["Cambiar los resultados para que se ajusten a la hipótesis.", "Descartar los resultados.", "Revisar la hipótesis o formular una nueva.", "Concluir que la ciencia no funciona."],
+                answer: "Revisar la hipótesis o formular una nueva."
+            },
+            {
+                question: "Una bióloga observa que la población de peces en un estanque ha disminuido y mide que el pH del agua es muy ácido. Su hipótesis es que la lluvia ácida es la causa. ¿Cuál es el siguiente paso lógico?",
+                options: ["Concluir inmediatamente que la hipótesis es correcta.", "Diseñar un experimento para probar el efecto del agua ácida en este tipo de pez.", "Añadir una base al estanque para neutralizar el ácido.", "Dejar de estudiar los peces."],
+                answer: "Diseñar un experimento para probar el efecto del agua ácida en este tipo de pez."
+            }
+        ];
+
+        // --- LÓGICA DEL TEST ---
+
+        function renderQuestions() {
+            questionsWrapper.innerHTML = '';
+            quizQuestions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'border border-slate-200 rounded-lg p-5';
+                
+                let optionsHTML = '';
+                q.options.forEach(option => {
+                    optionsHTML += `
+                        <div>
+                            <label class="option-label block w-full text-left p-3 my-2 border-2 border-slate-300 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors duration-200">
+                                <input type="radio" name="question${index}" value="${option}" class="sr-only">
+                                ${option}
+                            </label>
+                        </div>
+                    `;
+                });
+
+                questionElement.innerHTML = `
+                    <p class="text-lg font-semibold text-slate-800 mb-4">${index + 1}. ${q.question}</p>
+                    <div class="space-y-2">${optionsHTML}</div>
+                `;
+                questionsWrapper.appendChild(questionElement);
+            });
+            
+            // Añadir event listeners a las nuevas opciones
+            document.querySelectorAll('.option-label').forEach(label => {
+                label.addEventListener('click', (e) => {
+                    const radioName = e.currentTarget.querySelector('input').name;
+                    // Deseleccionar visualmente otras opciones de la misma pregunta
+                    document.querySelectorAll(`input[name="${radioName}"]`).forEach(radio => {
+                        radio.parentElement.classList.remove('selected');
+                    });
+                    // Seleccionar visualmente la opción clicada
+                    e.currentTarget.classList.add('selected');
+                });
+            });
+        }
+
+        function calculateAndShowResults() {
+            let score = 0;
+            const questionDivs = questionsWrapper.querySelectorAll('.border.p-5');
+
+            questionDivs.forEach((questionDiv, index) => {
+                const correctAnswer = quizQuestions[index].answer;
+                const selectedOptionInput = questionDiv.querySelector(`input[name="question${index}"]:checked`);
+                const labels = questionDiv.querySelectorAll('.option-label');
+
+                labels.forEach(label => {
+                    const input = label.querySelector('input');
+                    label.classList.remove('selected'); // Limpiar selección visual
+                    label.style.cursor = 'default';
+                    input.disabled = true;
+
+                    if (input.value === correctAnswer) {
+                        label.classList.add('correct');
+                    } else if (input.checked) {
+                        label.classList.add('incorrect');
+                    }
+                });
+
+                if (selectedOptionInput && selectedOptionInput.value === correctAnswer) {
+                    score++;
+                }
+            });
+            
+            // Convertir la puntuación de 20 a 10
+            const finalScore = (score / quizQuestions.length) * 10;
+            
+            scoreText.textContent = `Tu nota: ${finalScore.toFixed(1)} / 10`;
+
+            if (finalScore >= 9) {
+                feedbackText.textContent = "¡Excelente! Tienes un dominio impresionante del método científico.";
+            } else if (finalScore >= 7) {
+                feedbackText.textContent = "¡Muy bien! Tienes un buen conocimiento del tema.";
+            } else if (finalScore >= 5) {
+                feedbackText.textContent = "¡Aprobado! Sigue repasando para afianzar los conceptos.";
+            } else {
+                feedbackText.textContent = "Necesitas repasar un poco más. ¡No te rindas!";
+            }
+            
+            quizContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+        
+        function restartQuiz() {
+            resultContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        submitBtn.addEventListener('click', () => {
+             // Verificar si todas las preguntas han sido respondidas
+            const totalQuestions = quizQuestions.length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+
+            let unansweredCount = 0;
+            for(let i=0; i < totalQuestions; i++){
+                if(!document.querySelector(`input[name="question${i}"]:checked`)){
+                   unansweredCount++;
+                }
+            }
+
+            if (unansweredCount > 0) {
+                alert(`Por favor, responde las ${unansweredCount} pregunta(s) restante(s) antes de continuar.`);
+                return;
+            }
+            calculateAndShowResults();
+        });
+
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Iniciar el test
+        renderQuestions();
+    </script>
+</body>
+</html>
